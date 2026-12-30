@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -41,12 +42,20 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.core.cloud.CloudSyncRepository
 import com.example.core.common.AppLanguage
 import com.example.core.common.AppThemeMode
 import com.example.core.common.UserPreferences
 import com.example.core.permissions.PermissionHelper
 import com.example.feature.about.AboutScreen
+import com.example.feature.auth.AuthScreen
+import com.example.feature.cloud.CloudSyncScreen
+import com.example.feature.cloud.CloudSyncViewModel
 import com.example.feature.dashboard.DashboardScreen
 import com.example.feature.deviceinfo.DeviceInfoScreen
 import com.example.feature.gaminghud.GamingHudService
@@ -65,6 +74,11 @@ import com.example.feature.settings.SettingsScreen
 import com.example.feature.shizuku.ShizukuScreen
 import com.example.feature.splash.SplashScreen
 import com.example.ui.theme.MtManTheme
+import com.google.firebase.Firebase
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.auth
+import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -85,6 +99,7 @@ private enum class AppRoute {
     SPLASH,
     ONBOARDING,
     MAIN,
+    CLOUD_SYNC,
     GYRO_LAB,
     MOTION_LAB,
     HUD_SETTINGS,
@@ -189,8 +204,85 @@ private fun MtManRootApp(
     appContainer: AppContainer,
     prefs: UserPreferences
 ) {
+    val scope = rememberCoroutineScope()
+    val auth = remember { Firebase.auth }
+    var currentUser by remember { mutableStateOf(auth.currentUser) }
+    var startupStage by remember { mutableStateOf(AppRoute.SPLASH) }
+
+    DisposableEffect(auth) {
+        val listener = FirebaseAuth.AuthStateListener { firebaseAuth ->
+            currentUser = firebaseAuth.currentUser
+        }
+        auth.addAuthStateListener(listener)
+        onDispose {
+            auth.removeAuthStateListener(listener)
+        }
+    }
+
+    when (startupStage) {
+        AppRoute.SPLASH -> {
+            SplashScreen(
+                onFinished = {
+                    startupStage = if (prefs.onboardingCompleted) AppRoute.MAIN else AppRoute.ONBOARDING
+                }
+            )
+        }
+        AppRoute.ONBOARDING -> {
+            OnboardingScreen(
+                onComplete = {
+                    scope.launch { appContainer.preferences.setOnboardingCompleted(true) }
+                    startupStage = AppRoute.MAIN
+                }
+            )
+        }
+        else -> {
+            val user = currentUser
+            if (user == null) {
+                AuthScreen(
+                    onAuthSuccess = {
+                        currentUser = auth.currentUser
+                    }
+                )
+            } else {
+                key(user.uid) {
+                    MtManAuthenticatedApp(
+                        appContainer = appContainer,
+                        prefs = prefs,
+                        user = user
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MtManAuthenticatedApp(
+    appContainer: AppContainer,
+    prefs: UserPreferences,
+    user: FirebaseUser
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val displayName = remember(user.uid, user.displayName, user.email) {
+        user.displayName?.takeIf { it.isNotBlank() }
+            ?: user.email?.substringBefore('@')?.takeIf { it.isNotBlank() }
+            ?: "MT Player"
+    }
+    val cloudSyncViewModel: CloudSyncViewModel = viewModel(
+        key = user.uid,
+        factory = viewModelFactory {
+            initializer {
+                val app = checkNotNull(this[APPLICATION_KEY])
+                val db = FirebaseFirestore.getInstance(app.getString(R.string.firestore_database_id))
+                CloudSyncViewModel(
+                    repository = CloudSyncRepository(db),
+                    currentUserId = user.uid,
+                    initialDisplayName = displayName
+                )
+            }
+        }
+    )
 
     val performance by appContainer.telemetryCoordinator.performance.collectAsStateWithLifecycle()
     val perfHistory by appContainer.telemetryCoordinator.performanceHistory.collectAsStateWithLifecycle()
@@ -213,26 +305,11 @@ private fun MtManRootApp(
     val hasGyroscope = remember { appContainer.sensorEngine.hasHardwareGyroscope() }
     val deviceInfo = remember { appContainer.performanceEngine.getDeviceHardwareInfo() }
 
-    var route by remember { mutableStateOf(AppRoute.SPLASH) }
+    var route by remember { mutableStateOf(AppRoute.MAIN) }
     var activeTab by remember { mutableStateOf(TopTab.DASHBOARD) }
     var speedTestMessage by remember { mutableStateOf<String?>(null) }
 
     when (route) {
-        AppRoute.SPLASH -> {
-            SplashScreen(
-                onFinished = {
-                    route = if (prefs.onboardingCompleted) AppRoute.MAIN else AppRoute.ONBOARDING
-                }
-            )
-        }
-        AppRoute.ONBOARDING -> {
-            OnboardingScreen(
-                onComplete = {
-                    scope.launch { appContainer.preferences.setOnboardingCompleted(true) }
-                    route = AppRoute.MAIN
-                }
-            )
-        }
         else -> {
             Scaffold(
                 modifier = Modifier.fillMaxSize(),
@@ -336,6 +413,7 @@ private fun MtManRootApp(
                             shizukuState = shizukuState.connectionState,
                             sessionsCount = sessions.size,
                             onOpenSessions = { route = AppRoute.SESSIONS },
+                            onOpenCloudSync = { route = AppRoute.CLOUD_SYNC },
                             onOpenOptimization = { route = AppRoute.OPTIMIZATION },
                             onOpenShizuku = { route = AppRoute.SHIZUKU },
                             onOpenDeviceInfo = { route = AppRoute.DEVICE_INFO },
@@ -345,6 +423,16 @@ private fun MtManRootApp(
                             contentPadding = innerPadding
                         )
                     }
+                    AppRoute.CLOUD_SYNC -> CloudSyncScreen(
+                        viewModel = cloudSyncViewModel,
+                        userEmail = user.email,
+                        userDisplayName = displayName,
+                        localSessions = sessions,
+                        localProfiles = profiles,
+                        localSnapshots = snapshots,
+                        onBack = { route = AppRoute.MAIN },
+                        contentPadding = innerPadding
+                    )
                     AppRoute.GYRO_LAB -> GyroscopeLabScreen(
                         sensorEngine = appContainer.sensorEngine,
                         repository = appContainer.repository,

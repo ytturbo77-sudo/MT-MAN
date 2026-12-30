@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Assessment
 import androidx.compose.material.icons.outlined.Build
+import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.DeveloperBoard
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.PhoneAndroid
@@ -28,6 +29,7 @@ fun MoreHubScreen(
     shizukuState: ShizukuConnectionState,
     sessionsCount: Int,
     onOpenSessions: () -> Unit,
+    onOpenCloudSync: () -> Unit,
     onOpenOptimization: () -> Unit,
     onOpenShizuku: () -> Unit,
     onOpenDeviceInfo: () -> Unit,
@@ -60,13 +62,23 @@ fun MoreHubScreen(
             Column {
                 Text("System & Tools", style = MaterialTheme.typography.headlineMedium)
                 Text(
-                    "Sessions, Optimization, Shizuku, Reports, Hardware & Settings",
+                    "Sessions, Cloud Sync, Optimization, Shizuku, Reports & Settings",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
 
+        item {
+            HubCard(
+                title = "Cloud Backup & Sync",
+                subtitle = "Google-authenticated Firestore vault for sessions, profiles & snapshots.",
+                icon = Icons.Outlined.CloudUpload,
+                status = DiagnosticStatus.EXCELLENT,
+                tag = "more_cloud_card",
+                onClick = onOpenCloudSync
+            )
+        }
         item {
             HubCard(
                 title = "Gaming Sessions",

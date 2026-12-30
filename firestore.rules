@@ -1,0 +1,171 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared security primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // 1. UserAccount validation helper
+    function isValidUserAccount(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // 2. CloudGamingSession validation helper
+    function isValidSession(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.gameName is string && data.gameName.size() >= 1 && data.gameName.size() <= 100 &&
+             data.packageName is string && data.packageName.size() >= 1 && data.packageName.size() <= 160 &&
+             data.durationMs is int && data.durationMs >= 0 && data.durationMs <= 864000000 &&
+             (!('avgLatencyMs' in data) || data.avgLatencyMs == null || (data.avgLatencyMs is number && data.avgLatencyMs >= 0 && data.avgLatencyMs <= 60000)) &&
+             (!('maxLatencyMs' in data) || data.maxLatencyMs == null || (data.maxLatencyMs is number && data.maxLatencyMs >= 0 && data.maxLatencyMs <= 60000)) &&
+             (!('packetLossPercent' in data) || data.packetLossPercent == null || (data.packetLossPercent is number && data.packetLossPercent >= 0 && data.packetLossPercent <= 100)) &&
+             (!('maxTempCelsius' in data) || data.maxTempCelsius == null || (data.maxTempCelsius is number && data.maxTempCelsius >= -40 && data.maxTempCelsius <= 120)) &&
+             data.refreshRateHz is number && data.refreshRateHz >= 0 && data.refreshRateHz <= 500 &&
+             data.gyroAvailable is bool &&
+             (!('endpointLabel' in data) || data.endpointLabel == null || (data.endpointLabel is string && data.endpointLabel.size() <= 100)) &&
+             data.status is string && data.status in ['ACTIVE', 'COMPLETED'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // 3. CloudSensitivityProfile validation helper
+    function isValidProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.profileName is string && data.profileName.size() >= 1 && data.profileName.size() <= 64 &&
+             data.gameTitle is string && data.gameTitle.size() >= 1 && data.gameTitle.size() <= 64 &&
+             data.cameraSensitivity is number && data.cameraSensitivity >= 1 && data.cameraSensitivity <= 400 &&
+             data.adsSensitivity is number && data.adsSensitivity >= 1 && data.adsSensitivity <= 400 &&
+             data.scope2xSensitivity is number && data.scope2xSensitivity >= 1 && data.scope2xSensitivity <= 400 &&
+             data.scope4xSensitivity is number && data.scope4xSensitivity >= 1 && data.scope4xSensitivity <= 400 &&
+             data.scope8xSensitivity is number && data.scope8xSensitivity >= 1 && data.scope8xSensitivity <= 400 &&
+             data.gyroSensitivity is number && data.gyroSensitivity >= 1 && data.gyroSensitivity <= 500 &&
+             data.gyroEnabled is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // 4. CloudDeviceSnapshot validation helper
+    function isValidDeviceSnapshot(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.manufacturer is string && data.manufacturer.size() >= 1 && data.manufacturer.size() <= 64 &&
+             data.model is string && data.model.size() >= 1 && data.model.size() <= 80 &&
+             data.androidVersion is string && data.androidVersion.size() >= 1 && data.androidVersion.size() <= 24 &&
+             data.sdkInt is int && data.sdkInt >= 21 && data.sdkInt <= 60 &&
+             data.totalRamBytes is int && data.totalRamBytes >= 0 && data.totalRamBytes <= 549755813888 &&
+             data.resolution is string && data.resolution.size() >= 1 && data.resolution.size() <= 48 &&
+             data.maxRefreshRateHz is number && data.maxRefreshRateHz >= 0 && data.maxRefreshRateHz <= 500 &&
+             data.gyroAvailable is bool &&
+             data.sensorCount is int && data.sensorCount >= 0 && data.sensorCount <= 100 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // /users/{userId}
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'createdAt', 'updatedAt']) &&
+                       isValidUserAccount(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserAccount(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // /users/{userId}/sessions/{sessionId}
+      match /sessions/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(sessionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(sessionId) &&
+                         incoming().keys().hasAll(['userId', 'gameName', 'packageName', 'durationMs', 'refreshRateHz', 'gyroAvailable', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'gameName', 'packageName', 'durationMs', 'avgLatencyMs', 'maxLatencyMs', 'packetLossPercent', 'maxTempCelsius', 'refreshRateHz', 'gyroAvailable', 'endpointLabel', 'status', 'createdAt', 'updatedAt']) &&
+                         isValidSession(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(sessionId) &&
+                         isValidSession(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         existing().status != 'COMPLETED' &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['gameName', 'durationMs', 'avgLatencyMs', 'maxLatencyMs', 'packetLossPercent', 'maxTempCelsius', 'refreshRateHz', 'endpointLabel', 'status', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(sessionId);
+      }
+
+      // /users/{userId}/profiles/{profileId}
+      match /profiles/{profileId} {
+        allow get: if isOwner(userId) && isValidId(profileId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(profileId) &&
+                         incoming().keys().hasAll(['userId', 'profileName', 'gameTitle', 'cameraSensitivity', 'adsSensitivity', 'scope2xSensitivity', 'scope4xSensitivity', 'scope8xSensitivity', 'gyroSensitivity', 'gyroEnabled', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'profileName', 'gameTitle', 'cameraSensitivity', 'adsSensitivity', 'scope2xSensitivity', 'scope4xSensitivity', 'scope8xSensitivity', 'gyroSensitivity', 'gyroEnabled', 'createdAt', 'updatedAt']) &&
+                         isValidProfile(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(profileId) &&
+                         isValidProfile(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['profileName', 'gameTitle', 'cameraSensitivity', 'adsSensitivity', 'scope2xSensitivity', 'scope4xSensitivity', 'scope8xSensitivity', 'gyroSensitivity', 'gyroEnabled', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(profileId);
+      }
+
+      // /users/{userId}/device_snapshots/{snapshotId}
+      match /device_snapshots/{snapshotId} {
+        allow get: if isOwner(userId) && isValidId(snapshotId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(snapshotId) &&
+                         incoming().keys().hasAll(['userId', 'manufacturer', 'model', 'androidVersion', 'sdkInt', 'totalRamBytes', 'resolution', 'maxRefreshRateHz', 'gyroAvailable', 'sensorCount', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'manufacturer', 'model', 'androidVersion', 'sdkInt', 'totalRamBytes', 'resolution', 'maxRefreshRateHz', 'gyroAvailable', 'sensorCount', 'createdAt', 'updatedAt']) &&
+                         isValidDeviceSnapshot(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(snapshotId);
+      }
+    }
+  }
+}

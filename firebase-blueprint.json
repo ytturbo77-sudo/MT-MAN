@@ -1,0 +1,96 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated MT MAN user profile metadata isolated under /users/{userId}.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID matching path userId." },
+        "displayName": { "type": "string", "description": "User display name (1-80 chars)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on create." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "displayName", "createdAt", "updatedAt"]
+    },
+    "CloudGamingSession": {
+      "title": "CloudGamingSession",
+      "description": "Synced gaming session telemetry report scoped under /users/{userId}/sessions/{sessionId}.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "gameName": { "type": "string", "description": "Selected game/app display name (1-100 chars)." },
+        "packageName": { "type": "string", "description": "Android package name (1-160 chars)." },
+        "durationMs": { "type": "integer", "description": "Session duration in milliseconds." },
+        "avgLatencyMs": { "type": "number", "description": "Optional average endpoint RTT latency in ms." },
+        "maxLatencyMs": { "type": "number", "description": "Optional maximum endpoint RTT latency in ms." },
+        "packetLossPercent": { "type": "number", "description": "Optional packet loss percentage (0-100)." },
+        "maxTempCelsius": { "type": "number", "description": "Optional peak battery temperature in Celsius." },
+        "refreshRateHz": { "type": "number", "description": "Display refresh rate in Hz." },
+        "gyroAvailable": { "type": "boolean", "description": "Whether physical hardware gyroscope was detected." },
+        "endpointLabel": { "type": "string", "description": "Diagnostic endpoint label (0-100 chars)." },
+        "status": { "type": "string", "enum": ["ACTIVE", "COMPLETED"], "description": "Session status." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on create." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "gameName", "packageName", "durationMs", "refreshRateHz", "gyroAvailable", "status", "createdAt", "updatedAt"]
+    },
+    "CloudSensitivityProfile": {
+      "title": "CloudSensitivityProfile",
+      "description": "Synced Aim & Motion Lab sensitivity profile scoped under /users/{userId}/profiles/{profileId}.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "profileName": { "type": "string", "description": "Profile name (1-64 chars)." },
+        "gameTitle": { "type": "string", "description": "Target game label (1-64 chars)." },
+        "cameraSensitivity": { "type": "number", "description": "Camera sensitivity percentage (1-400)." },
+        "adsSensitivity": { "type": "number", "description": "ADS sensitivity percentage (1-400)." },
+        "scope2xSensitivity": { "type": "number", "description": "2x scope sensitivity (1-400)." },
+        "scope4xSensitivity": { "type": "number", "description": "4x scope sensitivity (1-400)." },
+        "scope8xSensitivity": { "type": "number", "description": "8x scope sensitivity (1-400)." },
+        "gyroSensitivity": { "type": "number", "description": "Gyroscope sensitivity (1-500)." },
+        "gyroEnabled": { "type": "boolean", "description": "Whether gyro simulation is enabled for this profile." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on create." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "profileName", "gameTitle", "cameraSensitivity", "adsSensitivity", "scope2xSensitivity", "scope4xSensitivity", "scope8xSensitivity", "gyroSensitivity", "gyroEnabled", "createdAt", "updatedAt"]
+    },
+    "CloudDeviceSnapshot": {
+      "title": "CloudDeviceSnapshot",
+      "description": "Synced hardware snapshot scoped under /users/{userId}/device_snapshots/{snapshotId}.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "manufacturer": { "type": "string", "description": "Device manufacturer (1-64 chars)." },
+        "model": { "type": "string", "description": "Device model (1-80 chars)." },
+        "androidVersion": { "type": "string", "description": "Android release version (1-24 chars)." },
+        "sdkInt": { "type": "integer", "description": "Android API level." },
+        "totalRamBytes": { "type": "integer", "description": "Total physical RAM bytes." },
+        "resolution": { "type": "string", "description": "Screen resolution text (1-48 chars)." },
+        "maxRefreshRateHz": { "type": "number", "description": "Peak display refresh rate in Hz." },
+        "gyroAvailable": { "type": "boolean", "description": "Whether device has physical gyroscope." },
+        "sensorCount": { "type": "integer", "description": "Count of available tracked sensors." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on create." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "manufacturer", "model", "androidVersion", "sdkInt", "totalRamBytes", "resolution", "maxRefreshRateHz", "gyroAvailable", "sensorCount", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Per-user root document holding non-PII display name metadata."
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/CloudGamingSession" },
+      "description": "Synced gaming diagnostic session reports."
+    },
+    "/users/{userId}/profiles/{profileId}": {
+      "schema": { "$ref": "#/entities/CloudSensitivityProfile" },
+      "description": "Synced Aim & Motion Lab sensitivity profiles."
+    },
+    "/users/{userId}/device_snapshots/{snapshotId}": {
+      "schema": { "$ref": "#/entities/CloudDeviceSnapshot" },
+      "description": "Synced device hardware baseline snapshots."
+    }
+  }
+}
