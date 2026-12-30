@@ -1,0 +1,6 @@
+{
+  "name": "MT MAN",
+  "description": "Mobile Gaming Performance, Stability, Network, Sensor Diagnostic Manager & Floating HUD",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

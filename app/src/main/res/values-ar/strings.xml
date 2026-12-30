@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MT MAN</string>
+    <string name="app_tagline">تشخيص واستقرار أداء الألعاب</string>
+
+    <!-- Status Badges -->
+    <string name="status_excellent">ممتاز</string>
+    <string name="status_good">جيد</string>
+    <string name="status_warning">تحذير</string>
+    <string name="status_critical">حرج</string>
+    <string name="status_na">غير متاح</string>
+
+    <!-- Navigation -->
+    <string name="nav_dashboard">الرئيسية</string>
+    <string name="nav_performance">المراقبة</string>
+    <string name="nav_network">الشبكة</string>
+    <string name="nav_labs">المختبرات</string>
+    <string name="nav_more">المزيد</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_title">MT MAN</string>
+    <string name="dashboard_subtitle">قياسات الجهاز المباشرة</string>
+    <string name="metric_temp">حرارة البطارية</string>
+    <string name="metric_battery">البطارية</string>
+    <string name="metric_ram">الرام المتاح</string>
+    <string name="metric_cpu">معلومات المعالج</string>
+    <string name="metric_refresh_rate">معدل التحديث</string>
+    <string name="metric_app_fps">إطارات تطبيق MT MAN</string>
+    <string name="metric_game_fps">إطارات الألعاب الخارجية</string>
+    <string name="metric_latency">البنق (الاستجابة)</string>
+    <string name="metric_jitter">التذبذب</string>
+    <string name="metric_packet_loss">فقدان الحزم</string>
+    <string name="metric_connection">الاتصال</string>
+    <string name="metric_gyroscope">الجيروسكوب</string>
+    <string name="metric_sensors">المستشعرات</string>
+    <string name="game_fps_unavailable_reason">يمنع نظام أندرويد التطبيقات العادية من قراءة إطارات الألعاب الأخرى مباشرة. يتم عرض تردد الشاشة (Hz) بشكل منفصل.</string>
+
+    <!-- Actions -->
+    <string name="action_start_hud">تشغيل HUD</string>
+    <string name="action_stop_hud">إيقاف HUD</string>
+    <string name="action_start_session">بدء جلسة</string>
+    <string name="action_stop_session">إنهاء الجلسة</string>
+    <string name="action_run_probe">فحص الشبكة</string>
+    <string name="action_export_json">تصدير JSON</string>
+    <string name="action_export_csv">تصدير CSV</string>
+    <string name="action_continue">متابعة</string>
+    <string name="action_get_started">دخول مركز التحكم</string>
+    <string name="action_skip">تخطي</string>
+    <string name="action_back">رجوع</string>
+    <string name="action_grant">منح الإذن</string>
+    <string name="action_refresh">تحديث</string>
+    <string name="action_save">حفظ الملف</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_confirm">تأكيد</string>
+
+    <!-- HUD Notification -->
+    <string name="hud_notification_channel">نافذة الأداء العائمة</string>
+    <string name="hud_notification_title">MT MAN HUD قيد التشغيل</string>
+    <string name="hud_notification_text">عرض القياسات الحية فوق التطبيقات</string>
+    <string name="hud_mode_mini">مصغر</string>
+    <string name="hud_mode_pro">احترافي</string>
+    <string name="hud_mode_full">كامل</string>
+    <string name="hud_permission_needed">مطلوب إذن العرض فوق التطبيقات الأخرى</string>
+
+    <!-- Settings & Localization -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_language">اللغة</string>
+    <string name="settings_lang_system">لغة النظام</string>
+    <string name="settings_lang_en">English (LTR)</string>
+    <string name="settings_lang_ar">العربية (RTL)</string>
+    <string name="settings_theme">المظهر</string>
+    <string name="settings_theme_dark">الداكن</string>
+    <string name="settings_theme_light">الفاتح</string>
+    <string name="settings_theme_system">حسب النظام</string>
+    <string name="settings_permissions">الأذونات والخصوصية</string>
+
+    <!-- Screens -->
+    <string name="screen_hud_settings">إعدادات HUD العائم</string>
+    <string name="screen_gyro_lab">مختبر الجيروسكوب والمستشعرات</string>
+    <string name="screen_motion_lab">مختبر التصويب والحركة</string>
+    <string name="screen_shizuku">إدارة Shizuku</string>
+    <string name="screen_optimization">مركز التحسين الآمن</string>
+    <string name="screen_sessions">جلسات اللعب</string>
+    <string name="screen_device_info">معلومات الجهاز</string>
+    <string name="screen_reports">التقارير والتصدير</string>
+    <string name="screen_about">حول MT MAN</string>
+
+    <!-- Disclaimers -->
+    <string name="honesty_notice_gyro">لا يوجد مستشعر جيروسكوب فعلي في هذا الجهاز. لا يمكن للبرمجيات إنشاء جيروسكوب حقيقي أو حقن حركة في الألعاب الخارجية.</string>
+    <string name="honesty_notice_network">يتم قياس الاستجابة نحو خادم التشخيص المحدد وليس خادم اللعبة الفعلي. لا يمكن للتطبيقات تقوية إشارة الشبكة.</string>
+    <string name="honesty_notice_shizuku">وضع Shizuku ADB ليس صلاحية Root. ينفذ التطبيق فقط فحوصات آمنة محددة مسبقاً وبموافقة المستخدم.</string>
+    <string name="honesty_notice_lab">بيئة تدريب مستقلة تماماً. لا يقرأ التطبيق ذاكرة الألعاب ولا يحقن أي أوامر تحكم.</string>
+</resources>

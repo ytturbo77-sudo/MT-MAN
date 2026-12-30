@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MT MAN</string>
+    <string name="app_tagline">Mobile Gaming Diagnostics &amp; Telemetry</string>
+
+    <!-- Status Badges -->
+    <string name="status_excellent">Excellent</string>
+    <string name="status_good">Good</string>
+    <string name="status_warning">Warning</string>
+    <string name="status_critical">Critical</string>
+    <string name="status_na">Not Available</string>
+
+    <!-- Navigation -->
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_performance">Monitor</string>
+    <string name="nav_network">Network</string>
+    <string name="nav_labs">Labs</string>
+    <string name="nav_more">More</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_title">MT MAN</string>
+    <string name="dashboard_subtitle">Real-time Hardware Telemetry</string>
+    <string name="metric_temp">Battery Temp</string>
+    <string name="metric_battery">Battery</string>
+    <string name="metric_ram">Available RAM</string>
+    <string name="metric_cpu">CPU Info</string>
+    <string name="metric_refresh_rate">Refresh Rate</string>
+    <string name="metric_app_fps">MT MAN Render FPS</string>
+    <string name="metric_game_fps">3rd-Party Game FPS</string>
+    <string name="metric_latency">Ping (Latency)</string>
+    <string name="metric_jitter">Jitter</string>
+    <string name="metric_packet_loss">Packet Loss</string>
+    <string name="metric_connection">Connection</string>
+    <string name="metric_gyroscope">Gyroscope</string>
+    <string name="metric_sensors">Sensors</string>
+    <string name="game_fps_unavailable_reason">Android blocks ordinary apps from reading another game\'s frame buffer FPS. Use Shizuku (when supported) or external tools; display Hz is shown separately.</string>
+
+    <!-- Actions -->
+    <string name="action_start_hud">Launch HUD</string>
+    <string name="action_stop_hud">Stop HUD</string>
+    <string name="action_start_session">Start Session</string>
+    <string name="action_stop_session">Stop Session</string>
+    <string name="action_run_probe">Run Probe</string>
+    <string name="action_export_json">Export JSON</string>
+    <string name="action_export_csv">Export CSV</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_get_started">Enter Command Center</string>
+    <string name="action_skip">Skip</string>
+    <string name="action_back">Back</string>
+    <string name="action_grant">Grant Permission</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_save">Save Profile</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_confirm">Confirm</string>
+
+    <!-- HUD Notification -->
+    <string name="hud_notification_channel">Gaming HUD Overlay</string>
+    <string name="hud_notification_title">MT MAN Gaming HUD Active</string>
+    <string name="hud_notification_text">Displaying real-time device telemetry overlay</string>
+    <string name="hud_mode_mini">Mini</string>
+    <string name="hud_mode_pro">Pro</string>
+    <string name="hud_mode_full">Full</string>
+    <string name="hud_permission_needed">Overlay permission required (Display over other apps)</string>
+
+    <!-- Settings & Localization -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_lang_system">System Default</string>
+    <string name="settings_lang_en">English (LTR)</string>
+    <string name="settings_lang_ar">العربية (RTL)</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_dark">Obsidian Dark</string>
+    <string name="settings_theme_light">Silver Light</string>
+    <string name="settings_theme_system">Follow System</string>
+    <string name="settings_permissions">Permissions &amp; Privacy</string>
+
+    <!-- Screens -->
+    <string name="screen_hud_settings">Gaming HUD</string>
+    <string name="screen_gyro_lab">Gyroscope &amp; Sensor Lab</string>
+    <string name="screen_motion_lab">Aim &amp; Motion Lab</string>
+    <string name="screen_shizuku">Shizuku Manager</string>
+    <string name="screen_optimization">Safe Optimization</string>
+    <string name="screen_sessions">Gaming Sessions</string>
+    <string name="screen_device_info">Device Information</string>
+    <string name="screen_reports">Reports &amp; Exports</string>
+    <string name="screen_about">About MT MAN</string>
+
+    <!-- Disclaimers -->
+    <string name="honesty_notice_gyro">No physical gyroscope detected on this hardware. Software cannot create a real hardware gyroscope or inject simulated motion into third-party games.</string>
+    <string name="honesty_notice_network">Latency is measured against the selected diagnostic endpoint, NOT a game\'s private match server. Apps cannot boost cellular signal strength.</string>
+    <string name="honesty_notice_shizuku">Shizuku ADB mode is NOT root access. MT MAN only runs allowlisted read-only or safe user-confirmed checks.</string>
+    <string name="honesty_notice_lab">Standalone training environment. MT MAN never reads game memory, injects inputs, or modifies third-party games.</string>
+</resources>
